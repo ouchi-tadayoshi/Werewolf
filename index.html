@@ -303,7 +303,7 @@ $('#app').innerHTML=`<main class=st><h1>月影村の人狼</h1><p class=mu>CPU�
 <label>騎士の連続ガード<select id=kg><option value=0>禁止<option value=1>許可</select></label>
 <label>再投票でも同票<select id=rv><option value=r>ランダムで1人処刑<option value=n>処刑なし</select></label>
 <label>希望役職<select id=want><option value=r>ランダム<option value=v>村人<option value=s>占い師<option value=k>騎士<option value=m>霊媒師<option value=w>人狼<option value=x>狂人<option value=d>死神<option value=p>吸血鬼</select></label></div>
-<p id=er class=er></p><button class=p id=go>ひとりで開始</button><h2>オンライン対戦</h2><p class=mu>上の「人数」が定員です。空席はNPCが埋めます。</p><label>ニックネーム<input id=nick maxlength=8></label><div class=bt><button id=nh>部屋を作る（ホスト）</button><button id=ng>部屋に参加する（ゲスト）</button></div>
+<p id=er class=er></p><button class=p id=go>ひとりで開始</button><h2>オンライン対戦</h2><p class=mu>上の「人数」が定員です。空席はNPCが埋めます。</p><div class=g><label>投票の制限時間<select id=lv><option value=30>30秒<option value=45 selected>45秒<option value=60>60秒<option value=90>90秒</select></label><label>夜の行動の制限時間<select id=ln><option value=30>30秒<option value=45 selected>45秒<option value=60>60秒<option value=90>90秒</select></label></div><label>ニックネーム<input id=nick maxlength=8></label><div class=bt><button id=nh>部屋を作る（ホスト）</button><button id=ng>部屋に参加する（ゲスト）</button></div>
 <h2>直近の戦績（最大10試合）</h2>${H.length?`<ul>${H.map((h,i)=>`<li>${esc(h.d)}　${esc(h.n)}人村　${esc(h.role)}　${esc(h.win)}　${esc(h.day)}日目　<button data-d=${i}>詳細</button> <button data-x=${i}>削除</button></li>`).join('')}</ul>`:'<p class=mu>まだ戦績はありません。</p>'}<button id=cl>戦績・保存データを全削除</button>
 <h2>データのバックアップ</h2><p class=mu>JSONを表示してコピーし、別の場所に保管できます。貼り付けて読み込むこともできます。</p><textarea id=jt rows=4 placeholder="JSONを貼り付け"></textarea><div class=bt><button id=jx>JSONを表示</button><button id=jc>コピー</button><button id=ji>読み込む</button><button id=jb>自動バックアップを表示</button></div><p id=jm class=mu></p></main>`;
 const up=()=>{$('#v').textContent=$('#n').value-['w','x','s','m','k','d','p'].reduce((a,i)=>a+ +$('#'+i).value,0)},f=k=>{const p=PRE[k];for(const i of'nwxsmk')$('#'+i).value=p[i];up()};
@@ -319,7 +319,7 @@ $('#jc').onclick=()=>{$('#jt').select();try{navigator.clipboard.writeText($('#jt
 $('#ji').onclick=()=>{let d;try{d=JSON.parse($('#jt').value)}catch(e){return jm('JSONの形式が壊れているため、読み込めません。')}
 if(!d||d.v!==1||!Array.isArray(d.hist)||d.hist.some(h=>!h||typeof h.d!='string'||typeof h.day!='number')||(d.save&&!(Array.isArray(d.save.P)&&d.save.c&&typeof d.save.day=='number'&&d.save.P.every(p=>p&&(p.name=='あなた'||NAMES.includes(p.name))))))return jm('このデータは読み込めません（形式が違います）。');
 md('データを上書きしますか？','<p>現在の戦績と中断データが、読み込む内容に置き換わります。</p>',[{l:'上書きして読み込む',c:'p',f:()=>{saveH(d.hist.map(h=>({...h,html:cleanH(h.html)})));try{if(d.save)localStorage.wwsave=JSON.stringify(d.save);else localStorage.removeItem('wwsave')}catch(e){}setup()}},{l:'キャンセル'}])};
-window.readCfg=()=>{const c={};for(const i of'nwxsmkdp')c[i]=+$('#'+i).value;c.t=+$('#t').value;c.df=$('#df').value;c.fd=$('#fd').value;c.kg=+$('#kg').value;c.want=$('#want').value;c.rv=$('#rv').value;c.vf=+$('#vf').value;c.v=c.n-c.w-c.x-c.s-c.m-c.k-c.d-c.p;
+window.readCfg=()=>{const c={};for(const i of'nwxsmkdp')c[i]=+$('#'+i).value;c.t=+$('#t').value;c.df=$('#df').value;c.fd=$('#fd').value;c.kg=+$('#kg').value;c.want=$('#want').value;c.rv=$('#rv').value;c.vf=+$('#vf').value;c.lv=+$('#lv').value;c.ln=+$('#ln').value;c.v=c.n-c.w-c.x-c.s-c.m-c.k-c.d-c.p;
 const e=(c.n<5||c.n>15)?'人数は5〜15人にしてください。':(c.s>1||c.m>1||c.k>1)?'占い師・霊媒師・騎士は各1人までです。':c.d>1?'死神は1名までです。':c.p>1&&c.n<10?'吸血鬼を2名にできるのは10人以上の村だけです。':c.v<1?'村人が1人未満になります。特殊役職を減らしてください。':c.w<1?'人狼は1人以上必要です。':c.w>=c.n-c.w-c.d-c.p?'開始時点で人狼が人間以上のため、決着してしまいます。':(c.want!='r'&&c[c.want]<1)?'希望役職の配役が0人です。':'';
 if(e){$('#er').textContent=e;return null}return c};$('#go').onclick=()=>{const c=readCfg();c&&start(c)}}
 
@@ -472,7 +472,7 @@ function endDisc(){if(G.ph!='day'||FX.v)return;FX.v=1;sys('議論が終了しま
 function vote(cands){G.ph='vote';G.vc=cands||null;save();document.body.dataset.p='day';drawHead();drawFt();const V={},pool=cands||ids(()=>1),need=alv().length;
 const fin=()=>{if(Object.keys(V).length>=need)tally(V,!!cands)};
 alv().filter(p=>!p.human).forEach(c=>{V[c.id]=topT(c,pool);if(c.role=='w'&&c.mates.includes(V[c.id]))wsay(c.id,`${nm(V[c.id])}は疑われすぎている。ここは切って生き残ろう。`)});
-const hs=alv().filter(p=>p.human),ti=cands?'決選投票：投票先を選んでください':'投票先を選んでください（棄権はできません）';if(!hs.length)return fin();hs.forEach(h=>pk(h,ti,pool.filter(j=>j!=h.id)).then(t=>{V[h.id]=t;fin()}))}
+const hs=alv().filter(p=>p.human),ti=cands?'決選投票：投票先を選んでください':'投票先を選んでください（棄権はできません）';if(!hs.length)return fin();hs.forEach(h=>pk(h,ti,pool.filter(j=>j!=h.id),'','v').then(t=>{V[h.id]=t;fin()}))}
 function tally(V,rev){const cnt={};Object.values(V).forEach(t=>cnt[t]=(cnt[t]||0)+1);
 const s=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`${nm(k)} ${v}票`).join('、');G.vh.push({d:G.day,rev,V});G.tal.push({d:G.day,s:(rev?'決選 ':'')+s});sys(`開票結果：${s}`);
 const mx=Math.max(...Object.values(cnt)),top=Object.keys(cnt).filter(k=>cnt[k]==mx).map(Number);
@@ -677,18 +677,22 @@ function fxMount(){
  * 加工時に自席と席0のIDを入れ替えるため、既存UI(G.P[0]=自分)がそのまま動く。 */
 (function(){
 const PFX='tsukikage-wolf-',CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',sw=(s,i)=>i===0?s:i===s?0:i,sj=(s,i)=>i==null?i:sw(s,+i);
-const N=window.NET={role:null,conns:[],names:[],pq:{},rid:0,last:{}},bad=/[<>&"'`\\]/g;
+const N=window.NET={role:null,conns:[],names:[],seen:new Map(),pq:{},rid:0,last:{}},bad=/[<>&"'`\\]/g;
 const nick=()=>{const v=(($('#nick')||{}).value||localStorage.wwnick||'').replace(bad,'').trim().slice(0,8)||'プレイヤー';try{localStorage.wwnick=v}catch(e){}return v};
 const bc=o=>N.conns.forEach(c=>c&&c.send(o)),fb=fxBanner;
 
 /* ---- 夜・投票の入力要求（ホスト自身はローカルUI、ゲストは通信） ---- */
 window.ynMd=ok=>md('十字架','<p>今夜、十字架を構えますか？（1ゲーム1回。吸血鬼に襲撃されると返り討ちにできます。構えた夜が明けると、襲われなくても権利は消費されます）</p>',[{l:'十字架を構える',c:'p',f:()=>ok(1)},{l:'構えない',f:()=>ok(0)}],()=>{mdClose();ok(0)});
-window.pk=(h,t,l,n)=>!l.length?Promise.resolve(null):h.id?rqp(h,{ty:'pick',t,list:l,n}):new Promise(ok=>ask(t,l,ok,n));
-window.yn=h=>h.id?rqp(h,{ty:'yn'}):new Promise(ynMd);
+const LIM=k=>window.NETON?((k=='v'?G.c.lv:G.c.ln)|0):0;
+/* 表示中のダイアログに残り秒数を出し、0秒でランダム選択 */
+function cd(sec,ok,dv){const bx=$('#md .bx');if(!sec||!bx)return ok;let n=sec;const p=document.createElement('p');p.className='mu';p.style.fontWeight='bold';bx.insertBefore(p,bx.querySelector('.bt'));
+const st=()=>clearInterval(iv),tk=()=>{p.textContent=`残り${n}秒（時間切れはランダムに決まります）`;if(n--<0){st();mdClose();ok(dv())}},iv=setInterval(tk,1000);tk();return v=>{st();ok(v)}}
+window.pk=(h,t,l,n,k)=>{if(!l.length)return Promise.resolve(null);const sec=LIM(k);if(h.id)return rqp(h,{ty:'pick',t,list:l,n,lim:sec});return new Promise(ok=>{let w=ok;ask(t,l,v=>w(v),n);w=cd(sec,ok,()=>R(l))})};
+window.yn=h=>{const sec=LIM();if(h.id)return rqp(h,{ty:'yn',lim:sec});return new Promise(ok=>{let w=ok;ynMd(v=>w(v));w=cd(sec,ok,()=>0)})};
 function rqp(h,sp){return new Promise(ok=>{const rid=++N.rid,s=h.id,yq=sp.ty=='yn',dv=()=>yq?0:R(sp.list),
-fin=v=>{clearTimeout(tm);delete N.pq[rid];ok(v)},tm=setTimeout(()=>fin(dv()),150000);
+fin=v=>{clearTimeout(tm);delete N.pq[rid];ok(v)},tm=setTimeout(()=>fin(dv()),(sp.lim?sp.lim+8:150)*1000);
 N.pq[rid]={s,d:()=>fin(dv()),f:v=>{v=yq?+!!+v:sw(s,+v);if(yq||sp.list.includes(v))fin(v)}};
-N.conns[s]&&N.conns[s].send({k:'req',rid,ty:sp.ty,t:sp.t,n:sp.n,list:sp.list&&sp.list.map(i=>sw(s,i))})})}
+N.conns[s]&&N.conns[s].send({k:'req',rid,ty:sp.ty,t:sp.t,n:sp.n,lim:sp.lim,list:sp.list&&sp.list.map(i=>sw(s,i))})})}
 
 /* ---- ゲスト別の公開状態（他人の役職・夜の行動・他陣営の秘密チャットは含めない） ---- */
 function proj(s){const me=G.P[s],m=a=>a.map(i=>sw(s,i)),
@@ -704,8 +708,8 @@ dp:document.body.dataset.p,autos:[],nl:[],vh:[],atk:[],used:[],tab:'a',mk:{},mem
 /* ---- ホスト ---- */
 N.push=()=>{if(N.role!='host'||!N.started||!G||G.done)return;N.conns.forEach((c,s)=>{if(!c)return;const j=JSON.stringify(proj(s));if(j!=N.last[s]){N.last[s]=j;c.send({k:'st',j})}})};
 N.kick=()=>{if(N.role!='host'||!N.started)return;clearTimeout(N.kt);N.kt=setTimeout(N.push,80)};
-N.begin=()=>{if(N.role!='host')return;N.started=1;window.NETON=1;N.conns.forEach((c,s)=>c&&c.send({k:'init',seat:s,j:JSON.stringify(proj(s))}))};
-N.end=(w,det)=>N.conns.forEach((c,s)=>c&&c.send({k:'end',w,det,role:G.P[s].role}));
+N.begin=()=>{if(N.role!='host')return;N.started=1;window.NETON=1;leaveBtn(1);N.conns.forEach((c,s)=>c&&c.send({k:'init',seat:s,j:JSON.stringify(proj(s))}))};
+N.end=(w,det)=>{const b=$('#lvb');b&&b.remove();N.end2(w,det)};N.end2=(w,det)=>N.conns.forEach((c,s)=>c&&c.send({k:'end',w,det,role:G.P[s].role}));
 setInterval(N.push,1000);
 const dl=drawLog;drawLog=function(){dl();N.kick()};const dh=drawHead;drawHead=function(){dh();N.kick()};
 fxBanner=function(k,t,s,cb,ms){N.role=='host'&&N.started&&bc({k:'fx',a:[k,t,s,ms]});return fb(k,t,s,cb,ms)};
@@ -720,12 +724,18 @@ function lobby(){if(N.started)return;const u=location.href.split('#')[0]+'#room=
 $('#app').innerHTML=`<main class=st><h1>部屋コード：${N.code}</h1><p class=mu>ルームコード：<b style="font-size:1.4em;letter-spacing:.15em">${N.code}</b> <button id=cc>コードをコピー</button></p><p class=mu>招待URL：<input id=iu readonly size=36 value="${u}"> <button id=cu>コピー</button></p><h2>参加者（${N.names.length}/${n}）</h2><ul>${N.names.map((x,i)=>`<li>${esc(x)}${i?'':'（ホスト）'}</li>`).join('')}</ul><p class=mu>空席${n-N.names.length}人分は、ゲーム開始時にNPCが埋めます。</p><div class=bt><button class=p id=gs>ゲーム開始</button><button id=lx>解散</button></div></main>`;
 $('#cc').onclick=()=>{try{navigator.clipboard.writeText(N.code)}catch(e){}};$('#cu').onclick=()=>{$('#iu').select();try{navigator.clipboard.writeText(u)}catch(e){}};
 $('#gs').onclick=()=>start(N.cfg,N.names.slice());
-$('#lx').onclick=()=>{try{N.peer.destroy()}catch(e){}location.reload()}}
+$('#lx').onclick=disband}
+function leaveBtn(h){const b=document.createElement('button');b.id='lvb';b.textContent=h?'解散':'退出';b.style.cssText='position:fixed;top:2px;right:2px;z-index:60;font-size:11px;padding:2px 8px;opacity:.85';
+b.onclick=()=>md(h?'ゲームを終了しますか？':'退出しますか？',h?'<p>全員のゲームが終了します。</p>':'<p>退出すると、あなたの席はNPCが引き継ぎます。</p>',[{l:h?'終了する':'退出する',c:'p',f:h?disband:leave},{l:'キャンセル'}]);document.body.appendChild(b)}
+function disband(){bc({k:'bye'});setTimeout(()=>{try{N.peer.destroy()}catch(e){}location.reload()},300)}
+function leave(){N.leaving=1;try{N.cn.send({k:'bye'})}catch(e){}setTimeout(()=>{try{N.gp.destroy()}catch(e){}location.reload()},250)}
+setInterval(()=>{if(N.role!='host')return;N.conns.slice(1).forEach(cn=>{if(cn&&Date.now()-(N.seen.get(cn)||Date.now())>40000){try{cn.close()}catch(e){}drop(cn)}})},5000);
+addEventListener('pagehide',()=>{if(N.role=='guest'&&N.cn&&!N.ended)try{N.cn.send({k:'bye'})}catch(e){}});
 const lobbyBc=()=>{bc({k:'lobby',names:N.names,cap:N.cfg.n,code:N.code});lobby()};
 function drop(cn){const s=N.conns.indexOf(cn);if(s<1)return;
 if(!N.started){N.conns.splice(s,1);N.names.splice(s,1);lobbyBc()}
-else if(G&&!G.done){N.conns[s]=null;const p=G.P[s];if(p.human){p.human=0;sys(`${p.name}が切断したため、NPCが引き継ぎます。`);Object.values(N.pq).filter(q=>q.s==s).forEach(q=>q.d())}}}
-function onHost(cn,m){const s=N.conns.indexOf(cn);
+else if(G&&!G.done){N.conns[s]=null;const p=G.P[s];if(p.human){p.human=0;sys(`${p.name}が退出（切断）したため、NPCが引き継ぎます。`);Object.values(N.pq).filter(q=>q.s==s).forEach(q=>q.d())}}}
+function onHost(cn,m){const s=N.conns.indexOf(cn);N.seen.set(cn,Date.now());if(m.k=='ping')return;if(m.k=='bye')return drop(cn);
 if(m.k=='join'){if(s>=0)return;if(N.started||N.conns.length>=N.cfg.n)return cn.send({k:'deny',why:N.started?'ゲームはすでに始まっています。':'満席です。'});
 let n=String(m.name||'').replace(bad,'').trim().slice(0,8)||'ゲスト';while(N.names.includes(n))n+='2';N.names.push(n);N.conns.push(cn);return lobbyBc()}
 if(s<1||!N.started||!G||G.done)return;const P=G.P[s];
@@ -741,13 +751,16 @@ else if((ty=='rep'||ty=='med')&&t!=null&&'WB'.includes(e.res)){G.rep.push({by,t,
 else if(['accuse','defend','ask','xd','xk'].includes(ty)&&(t!=null||ty=='xd'||ty=='xk'))ingest({by,t,type:ty,why})}
 
 /* ---- ゲスト ---- */
-N.join=()=>{if(!window.Peer)return md('PeerJSを読み込めません','<p>ネット接続を確認してください。</p>',[{l:'閉じる'}]);const nk=nick(),h=(location.hash.match(/room=([A-Z0-9]+)/i)||[])[1]||'';
-md('部屋に参加する',`<p>ルームコードを入力してください。</p><input placeholder="例：ABCDE" value="${esc(h)}">`,[{l:'参加',c:'p',f:v=>go(String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,''),nk)},{l:'キャンセル'}])};
-function go(code,nk){const p=new Peer();N.role='guest';
+N.join=()=>{if(!window.Peer)return md('PeerJSを読み込めません','<p>ネット接続を確認してください。</p>',[{l:'閉じる'}]);
+let sv='';try{sv=localStorage.wwnick||''}catch(e){}const h=(location.hash.match(/room=([A-Z0-9]+)/i)||[])[1]||'';
+md('部屋に参加する',`<label>ニックネーム<input id=jn maxlength=8 value="${esc(sv)}" placeholder="8文字まで"></label><label>ルームコード<input id=jc maxlength=8 placeholder="例：ABCDE" value="${esc(h)}"></label>`,
+[{l:'参加',c:'p',f:()=>{const nk=($('#jn').value||'').replace(bad,'').trim().slice(0,8)||'ゲスト',code=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+try{localStorage.wwnick=nk}catch(e){}if(!code)return md('入力エラー','<p>ルームコードを入力してください。</p>',[{l:'戻る',f:N.join}]);go(code,nk)}},{l:'キャンセル'}])};
+function go(code,nk){const p=N.gp=new Peer();N.role='guest';
 p.on('error',()=>{N.role=null;md('接続できません','<p>部屋が見つからないか、通信に失敗しました。</p>',[{l:'閉じる'}])});
-p.on('open',()=>{const cn=N.cn=p.connect(PFX+code,{reliable:true});cn.on('open',()=>cn.send({k:'join',name:nk}));cn.on('data',onGuest);cn.on('close',lost);cn.on('error',lost)})}
-const lost=()=>{if(N.ended)return;md('接続が切れました','<p>ホストとの接続が切れました。</p>',[{l:'トップへ',c:'p',f:()=>location.reload()}])};
-function startG(j){const s=JSON.parse(j);G=s;window.NETON=1;
+p.on('open',()=>{const cn=N.cn=p.connect(PFX+code,{reliable:true});cn.on('open',()=>{cn.send({k:'join',name:nk});setInterval(()=>{try{cn.send({k:'ping'})}catch(e){}},5000)});cn.on('data',onGuest);cn.on('close',lost);cn.on('error',lost)})}
+const lost=()=>{if(N.ended||N.leaving)return;md('接続が切れました','<p>ホストとの接続が切れました。</p>',[{l:'トップへ',c:'p',f:()=>location.reload()}])};
+function startG(j){const s=JSON.parse(j);G=s;window.NETON=1;leaveBtn(0);
 say=(i,t)=>{i===0&&N.cn.send({k:'say',t})};wsay=(i,t)=>{i===0&&N.cn.send({k:'w',t})};vsay=(i,t)=>{i===0&&N.cn.send({k:'v',t})};
 ingest=e=>N.cn.send({k:'ing',e:{type:e.type,role:e.role,res:e.res,why:e.why,t:e.t==null?null:sw(N.seat,+e.t)}});
 cpuSpeak=()=>{};endDisc=()=>{};save=()=>{};const df=drawFt;drawFt=()=>{df();['pa','rs','ex','en','sk'].forEach(i=>{const e=$('#'+i);e&&e.remove()})};
@@ -757,13 +770,14 @@ showRole(H,H.role=='w'?(H.mates.length?'仲間の人狼：'+tm(H.mates):'仲間�
 function apply(j){const o=G,s=JSON.parse(j);Object.assign(s,{tab:o.tab,mk:o.mk,memo:o.memo,pi:o.pi});
 const ch=o.ph!=s.ph||o.day!=s.day||o.P[0].alive!=s.P[0].alive;G=s;document.body.dataset.p=s.dp;drawHead();drawMe();drawCO();drawTabs();drawLog();if(ch){drawFt();drawWb()}}
 function onGuest(m){switch(m.k){
-case'lobby':$('#app').innerHTML=`<main class=st><h1>部屋 ${esc(m.code)}</h1><h2>参加者（${m.names.length}/${m.cap}）</h2><ul>${m.names.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class=mu>ホストの開始を待っています。空席はNPCが埋めます。</p></main>`;break;
+case'lobby':$('#app').innerHTML=`<main class=st><h1>部屋 ${esc(m.code)}</h1><h2>参加者（${m.names.length}/${m.cap}）</h2><ul>${m.names.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><p class=mu>ホストの開始を待っています。空席はNPCが埋めます。</p><div class=bt><button id=lb>退出</button></div></main>`;$('#lb').onclick=leave;break;
 case'deny':md('参加できません',`<p>${esc(m.why)}</p>`,[{l:'閉じる',f:()=>location.reload()}]);break;
 case'init':N.seat=m.seat;startG(m.j);break;
 case'st':if(G&&!G.done)apply(m.j);break;
 case'fx':fb(m.a[0],m.a[1],m.a[2],null,m.a[3]);break;
-case'req':{const cb=v=>N.cn.send({k:'ans',rid:m.rid,v});m.ty=='yn'?ynMd(cb):ask(m.t,m.list,cb,m.n);break}
-case'end':{N.ended=1;G.done=1;mdClose();const won=({w:'w',x:'w',d:'d',p:'p'}[m.role]||'v')==m.w;document.body.dataset.p='night';
+case'req':{const c0=v=>N.cn.send({k:'ans',rid:m.rid,v});let w=c0;const cb=v=>w(v);m.ty=='yn'?ynMd(cb):ask(m.t,m.list,cb,m.n);w=cd(m.lim,c0,()=>m.ty=='yn'?0:R(m.list));break}
+case'bye':lost();break;
+case'end':{N.ended=1;{const b=$('#lvb');b&&b.remove()}G.done=1;mdClose();const won=({w:'w',x:'w',d:'d',p:'p'}[m.role]||'v')==m.w;document.body.dataset.p='night';
 $('#app').innerHTML=`<main class=st><h1>${{v:'村人陣営',w:'人狼陣営',d:'死神',p:'吸血鬼陣営'}[m.w]}の勝利</h1><p class=big>あなた（${RN[m.role]}）は${won?'勝ちました':'負けました'}</p>${m.det}<div class=bt><button class=p onclick=location.reload()>トップへ戻る</button></div></main>`}}}
 if(/room=/i.test(location.hash))setTimeout(()=>N.join&&N.join(),400);
 })();
