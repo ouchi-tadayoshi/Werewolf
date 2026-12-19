@@ -753,8 +753,8 @@ else if(['accuse','defend','ask','xd','xk'].includes(ty)&&(t!=null||ty=='xd'||ty
 /* ---- ゲスト ---- */
 N.join=()=>{if(!window.Peer)return md('PeerJSを読み込めません','<p>ネット接続を確認してください。</p>',[{l:'閉じる'}]);
 let sv='';try{sv=localStorage.wwnick||''}catch(e){}const h=(location.hash.match(/room=([A-Z0-9]+)/i)||[])[1]||'';
-md('部屋に参加する',`<label>ニックネーム<input id=jn maxlength=8 value="${esc(sv)}" placeholder="8文字まで"></label><label>ルームコード<input id=jc maxlength=8 placeholder="例：ABCDE" value="${esc(h)}"></label>`,
-[{l:'参加',c:'p',f:()=>{const nk=($('#jn').value||'').replace(bad,'').trim().slice(0,8)||'ゲスト',code=($('#jc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+md('部屋に参加する',`<label>ニックネーム<input id=rjn maxlength=8 value="${esc(sv)}" placeholder="8文字まで"></label><label>ルームコード<input id=rjc maxlength=8 placeholder="例：ABCDE" value="${esc(h)}"></label>`,
+[{l:'参加',c:'p',f:()=>{const nk=($('#md #rjn').value||'').replace(bad,'').trim().slice(0,8)||'ゲスト',code=($('#md #rjc').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 try{localStorage.wwnick=nk}catch(e){}if(!code)return md('入力エラー','<p>ルームコードを入力してください。</p>',[{l:'戻る',f:N.join}]);go(code,nk)}},{l:'キャンセル'}])};
 function go(code,nk){const p=N.gp=new Peer();N.role='guest';
 p.on('error',()=>{N.role=null;md('接続できません','<p>部屋が見つからないか、通信に失敗しました。</p>',[{l:'閉じる'}])});
