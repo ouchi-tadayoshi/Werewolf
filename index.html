@@ -83,6 +83,35 @@ aside table{margin:0;font-size:12px}aside td,aside th{padding:2px 5px}
 @keyframes rvShine{0%{opacity:1;background-position:160% 0}38%{opacity:1;background-position:-60% 0}39%,100%{opacity:0;background-position:-60% 0}}
 @keyframes rvUp{0%{opacity:0;transform:translate(0,0)}15%{opacity:.9}100%{opacity:0;transform:translate(var(--dx),-105vh)}}
 @media(prefers-reduced-motion:reduce){.rv,.rv-card.rdy,.rv-float,.rv-hint,.rv-glow,.rv-sheen,.rv-ps i{animation:none!important}.rv-card.rdy{opacity:1}.rv-flip{transition-duration:.01s}.rv-tilt{transition:none}.rv-ps{display:none}}
+
+/* ===== 結果カード演出 (RESULT_CARD)：占い・霊媒の結果が自動でめくれる ===== */
+.rcx{position:fixed;inset:0;z-index:25;display:grid;place-items:center;cursor:pointer;color:#efe8d6;--gl:#e9c76e;--gl2:#fff0b8;background:radial-gradient(ellipse at 50% 38%,color-mix(in srgb,var(--gl) 22%,#10142b) 0,#0a0c1ce6 60%,#05060df2 100%);opacity:0;transition:opacity .5s}
+.rcx.in{opacity:1}.rcx.out{opacity:0;transition-duration:.45s}
+.rcx[data-c=B][data-k=s]{--gl:#d8302f;--gl2:#ff9a80}
+.rcx[data-k=m]{--gl:#7fb2ff;--gl2:#d6e8ff}
+.rcx[data-c=B][data-k=m]{--gl:#b0306f;--gl2:#f0a0d0}
+.rcx-in{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:14px;padding:20px 16px;text-align:center}
+.rcx-top{margin:0;font:700 14px var(--h);letter-spacing:.3em;text-indent:.3em;color:var(--gl2)}
+.rcx-card{width:min(62vw,calc((100dvh - 270px)*2/3),300px);min-width:150px;aspect-ratio:2/3;perspective:1100px;transform:translateY(40px) scale(.94);transition:transform .9s cubic-bezier(.2,.8,.2,1)}
+.rcx.in .rcx-card{transform:none}
+.rcx-fl{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 1.15s cubic-bezier(.3,.7,.2,1)}
+.rcx.open .rcx-fl{transform:rotateY(180deg)}
+.rcx-f{position:absolute;inset:0;border-radius:4.5% / 3%;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;box-shadow:0 20px 44px #000b,0 0 0 1px #0008;background:#10142b}
+.rcx-f img{width:100%;height:100%;display:block;object-fit:cover;pointer-events:none}
+.rcx-ft{transform:rotateY(180deg)}
+.rcx.open .rcx-ft{box-shadow:0 20px 44px #000b,0 0 30px 3px color-mix(in srgb,var(--gl) 75%,transparent)}
+.rcx-ring{position:absolute;left:50%;top:50%;width:min(62vw,300px);aspect-ratio:1;margin:calc(min(62vw,300px)/-2) 0 0 calc(min(62vw,300px)/-2);border-radius:50%;border:2px solid var(--gl2);box-shadow:0 0 24px var(--gl),inset 0 0 24px var(--gl);opacity:0;pointer-events:none}
+.rcx.open .rcx-ring{animation:rcRing 1.6s .45s ease-out both}
+.rcx-res{min-height:84px;opacity:0;transform:translateY(12px);transition:opacity .6s .8s,transform .7s .8s}
+.rcx.open .rcx-res{opacity:1;transform:none}
+.rcx-who{margin:0;font:600 15px var(--f);color:#cfc6ad}
+.rcx-v{margin:4px 0 0;font:800 30px/1.3 var(--h);letter-spacing:.14em;text-indent:.14em;color:#fff6d2;text-shadow:0 0 14px var(--gl)}
+.rcx-ps{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1s .3s}
+.rcx.open .rcx-ps{opacity:1}
+.rcx-ps i{position:absolute;bottom:-14px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:var(--gl2);box-shadow:0 0 8px 2px var(--gl);opacity:0;animation:rvUp var(--d) var(--l) linear infinite}
+.rcx[data-k=m] .rcx-ps i{height:calc(var(--s)*3);border-radius:50% 50% 50% 50%/60% 60% 40% 40%;filter:blur(.6px)}
+@keyframes rcRing{0%{opacity:.9;transform:scale(.55)}100%{opacity:0;transform:scale(1.9)}}
+@media(prefers-reduced-motion:reduce){.rcx,.rcx-card,.rcx-res{transition-duration:.2s;transition-delay:0s}.rcx-fl{transition-duration:.01s}.rcx-ring,.rcx-ps{display:none}}
 /* ===================== 演出・UI強化レイヤー (fx) ===================== */
 #amb{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
 #app{position:relative;z-index:1}
@@ -553,7 +582,7 @@ const FX={q:[],busy:0,seen:{a:0,w:0,v:0},tab:null,mkh:'',v:0};
 const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const KN=['〇','一','二','三','四','五','六','七','八','九','十','十一','十二','十三','十四','十五','十六','十七','十八','十九','二十'];
 const kd=n=>KN[n]||String(n);
-const fxHold=()=>!!(FX.busy||FX.q.length);
+const fxHold=()=>!!(FX.busy||FX.q.length||(window.RC&&RC.hold()));
 
 /* ---------- カットイン・バナー（画面中央に帯を一時表示。クリック/Escでスキップ） ---------- */
 function fxBanner(kind,title,sub,cb,ms){FX.q.push({kind,title,sub,cb,ms:ms||2300});if(!FX.busy)fxNext()}
@@ -780,5 +809,43 @@ case'bye':lost();break;
 case'end':{N.ended=1;{const b=$('#lvb');b&&b.remove()}G.done=1;mdClose();const won=({w:'w',x:'w',d:'d',p:'p'}[m.role]||'v')==m.w;document.body.dataset.p='night';
 $('#app').innerHTML=`<main class=st><h1>${{v:'村人陣営',w:'人狼陣営',d:'死神',p:'吸血鬼陣営'}[m.w]}の勝利</h1><p class=big>あなた（${RN[m.role]}）は${won?'勝ちました':'負けました'}</p>${m.det}<div class=bt><button class=p onclick=location.reload()>トップへ戻る</button></div></main>`}}}
 if(/room=/i.test(location.hash))setTimeout(()=>N.join&&N.join(),400);
+})();
+</script><script id="rc">
+/* ===== 結果カード演出：占い（初日・夜明け）と霊媒の結果を、本人だけにカードの自動めくりで見せる ===== */
+(function(){
+const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const RC=window.RC={q:[],cur:null,n:null,t0:0};
+const reS=/^(?:初日の)?占い結果：(.+)は(人狼（黒）|人狼ではない（白）)です$/,reM=/^霊媒結果：(.+)は(人狼ではありません|人狼)$/;
+const parse=t=>{let m=reS.exec(t);if(m)return{k:'s',who:m[1],c:m[2][2]=='（'?'B':'W'};m=reM.exec(t);if(m)return{k:'m',who:m[1],c:m[2]=='人狼'?'B':'W'}};
+const dec=src=>new Promise(ok=>{const i=new Image();i.src=src;(i.decode?i.decode():Promise.resolve()).catch(()=>{}).then(ok)});
+RC.hold=()=>{if(RC.cur)return true;if(!RC.q.length)return false;return Date.now()-RC.t0<15000};
+RC.scan=()=>{if(typeof G=='undefined'||!G||!G.L)return;
+  const ms=[];G.L.forEach(x=>{if(x.pv){const m=parse(String(x.t));if(m)ms.push(m)}});
+  if(RC.n==null||ms.length<RC.n)RC.n=ms.length;               // 初回・再開・新ゲームは既読扱い（再生し直さない）
+  const nw=ms.slice(RC.n);RC.n=ms.length;if(nw.length){if(!RC.q.length)RC.t0=Date.now();RC.q.push(...nw)}};
+RC.reset=()=>{RC.q=[];RC.n=null;if(RC.cur)RC.cur(1)};
+function play(j,done){
+  const front=CARDS[j.c=='B'?'w':'v'],tit=j.k=='s'?'占い結果':'霊媒結果';
+  const ps=Array.from({length:14},(_,i)=>`<i style="--x:${(i*7.2+rd(0,5)).toFixed(1)}%;--s:${rd(2,5).toFixed(1)}px;--d:${rd(6,11).toFixed(1)}s;--l:${(-rd(0,8)).toFixed(1)}s;--dx:${rd(-40,40).toFixed(0)}px"></i>`).join('');
+  const el=document.createElement('div');el.className='rcx';el.dataset.k=j.k;el.dataset.c=j.c;el.setAttribute('role','status');
+  el.innerHTML=`<div class="rcx-ps">${ps}</div><div class="rcx-in"><p class="rcx-top">${tit}</p><div class="rcx-card"><div class="rcx-fl"><div class="rcx-f rcx-bk"><img alt="" src="${CARDS.back}"></div><div class="rcx-f rcx-ft"><img alt="${j.c=='B'?'人狼':'市民'}のカード" src="${front}"></div></div><i class="rcx-ring"></i></div><div class="rcx-res"><p class="rcx-who">${esc(j.who)}は</p><h2 class="rcx-v">${j.c=='B'?'人狼':'人狼ではありません'}</h2></div></div>`;
+  document.body.appendChild(el);
+  let st=0;const T=[];
+  const open=()=>{if(st)return;st=1;el.classList.add('open');T.push(setTimeout(()=>{st=2},red?200:1300));T.push(setTimeout(()=>close(),red?3200:5200))};
+  const close=skip=>{if(st==3)return;st=3;T.forEach(clearTimeout);document.removeEventListener('keydown',kd);el.classList.add('out');setTimeout(()=>{el.remove();RC.cur=null;done&&done()},skip?0:450)};
+  const kd=e=>{if(e.key=='Escape'||e.key==' '||e.key=='Enter'){e.preventDefault();st?close():open()}};
+  RC.cur=close;el.onclick=()=>st?close():open();document.addEventListener('keydown',kd);
+  Promise.all([dec(CARDS.back),dec(front)]).then(()=>{if(st==3)return;el.classList.add('in');T.push(setTimeout(open,red?300:1100))});
+}
+/* 結果カードはバナー列(FX)の「次の1枠」として再生する → 朝のバナーより前（夜のうち）に出る */
+const fn=fxNext;
+fxNext=function(){
+  if(RC.q.length&&!RC.cur&&$('#md').hidden&&!(typeof G!='undefined'&&G&&G.done)){
+    FX.busy=1;play(RC.q.shift(),()=>{FX.busy=0;fxNext()});return}
+  return fn.apply(this,arguments)};
+setInterval(()=>{if(!RC.cur&&RC.q.length&&!FX.busy&&!FX.q.length)fxNext()},250);   // バナーが無い場面（初日占いなど）
+const rv0=reveal;reveal=function(){RC.n=0;RC.q=[];return rv0.apply(this,arguments)};   // 新規ゲーム開始：初日占いを既読扱いにしない
+const dl=drawLog;drawLog=function(){dl.apply(this,arguments);try{RC.scan()}catch(e){}};
+const su=setup;setup=function(){RC.reset();return su.apply(this,arguments)};
 })();
 </script></body></html>
